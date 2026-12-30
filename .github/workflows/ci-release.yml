@@ -37,7 +37,14 @@ jobs:
           xcrun simctl list runtimes
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            curl -fsSL "https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip" -o /tmp/xcodegen.zip \
+              && unzip -q -o /tmp/xcodegen.zip -d /tmp \
+              && /tmp/xcodegen/install.sh \
+              || HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
+          fi
+          xcodegen --version
 
       - name: Generate Xcode project
         run: xcodegen generate
