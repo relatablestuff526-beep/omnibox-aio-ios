@@ -41,7 +41,7 @@ struct HabitsView: View {
                             } label: {
                                 Image(systemName: isDoneToday ? "checkmark.circle.fill" : "circle")
                                     .font(.title2)
-                                    .foregroundStyle(isDoneToday ? .green : .secondary)
+                                    .foregroundStyle(isDoneToday ? Color.green : Color.secondary)
                             }
                             .buttonStyle(.plain)
 

@@ -62,7 +62,7 @@ struct ShoppingComparatorView: View {
                         HStack {
                             Button { item.isChecked.toggle() } label: {
                                 Image(systemName: item.isChecked ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(item.isChecked ? .green : .secondary)
+                                    .foregroundStyle(item.isChecked ? Color.green : Color.secondary)
                             }.buttonStyle(.plain)
                             Text(item.name).strikethrough(item.isChecked)
                             Spacer()

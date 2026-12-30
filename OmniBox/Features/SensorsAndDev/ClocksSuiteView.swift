@@ -209,7 +209,7 @@ struct ClocksSuiteView: View {
                             Text("Lap \(swLaps.count - idx)").font(.caption.bold())
                             Spacer()
                             Text(formatSW(lap)).font(.subheadline.monospacedDigit())
-                                .foregroundStyle(lap == best && swLaps.count > 1 ? .green : .primary)
+                                .foregroundStyle(lap == best && swLaps.count > 1 ? Color.green : Color.primary)
                         }
                     }
                 }

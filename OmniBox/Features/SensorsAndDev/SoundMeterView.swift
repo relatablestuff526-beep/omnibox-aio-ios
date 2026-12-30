@@ -76,7 +76,7 @@ struct SoundMeterView: View {
                 VStack(spacing: 8) {
                     Text(String(format: "%.1f dB", meter.db))
                         .font(.system(size: 56, weight: .bold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(meter.db > 85 ? .red : (meter.db > 65 ? .orange : .green))
+                        .foregroundStyle(meter.db > 85 ? Color.red : (meter.db > 65 ? Color.orange : Color.green))
                     Text(levelDescription(meter.db)).font(.subheadline).foregroundStyle(.secondary)
                     if let err = meter.errorMsg {
                         Text(err).font(.caption).foregroundStyle(.red)

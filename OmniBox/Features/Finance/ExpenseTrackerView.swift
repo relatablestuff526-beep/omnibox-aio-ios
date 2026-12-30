@@ -67,7 +67,7 @@ struct ExpenseTrackerView: View {
                             Spacer()
                             Text(String(format: "%@$%.2f", tx.kind == .income ? "+" : "-", tx.amount))
                                 .font(.subheadline.weight(.bold).monospacedDigit())
-                                .foregroundStyle(tx.kind == .income ? .green : .primary)
+                                .foregroundStyle(tx.kind == .income ? Color.green : Color.primary)
                             Button(role: .destructive) {
                                 store.transactions.removeAll { $0.id == tx.id }
                             } label: {

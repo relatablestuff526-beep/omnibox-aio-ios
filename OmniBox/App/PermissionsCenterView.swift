@@ -59,7 +59,7 @@ struct PermissionsCenterView: View {
             if status == "Not Requested" {
                 Button("Request", action: action).buttonStyle(.bordered).controlSize(.small)
             } else {
-                Text(status).font(.caption.weight(.medium)).foregroundStyle(status == "Allowed" ? .green : .secondary)
+                Text(status).font(.caption.weight(.medium)).foregroundStyle(status == "Allowed" ? Color.green : Color.secondary)
             }
         }
     }

@@ -37,7 +37,7 @@ struct TOTPAuthenticatorView: View {
                             Text(acc.accountName).font(.caption).foregroundStyle(.secondary)
                             Text(formatCode(code))
                                 .font(.title2.weight(.bold).monospaced())
-                                .foregroundStyle(rem <= 5 ? .red : .primary)
+                                .foregroundStyle(rem <= 5 ? Color.red : Color.primary)
                         }
                         Spacer()
                         Button {

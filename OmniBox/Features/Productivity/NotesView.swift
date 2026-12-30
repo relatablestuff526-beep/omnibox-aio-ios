@@ -42,7 +42,7 @@ struct NotesView: View {
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, 12).padding(.vertical, 6)
                                     .background(selectedFolder == folder ? Color.accentColor : Color(uiColor: .secondarySystemBackground), in: Capsule())
-                                    .foregroundStyle(selectedFolder == folder ? .white : .primary)
+                                    .foregroundStyle(selectedFolder == folder ? Color.white : Color.primary)
                             }
                             .buttonStyle(.plain)
                         }

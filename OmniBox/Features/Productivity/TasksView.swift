@@ -58,7 +58,7 @@ struct TasksView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(task.title)
                                         .strikethrough(task.isCompleted)
-                                        .foregroundStyle(task.isCompleted ? .secondary : .primary)
+                                        .foregroundStyle(task.isCompleted ? Color.secondary : Color.primary)
                                     HStack(spacing: 8) {
                                         Text(task.priority.label).font(.caption2).foregroundStyle(priorityColor(task.priority))
                                         if let due = task.dueDate {

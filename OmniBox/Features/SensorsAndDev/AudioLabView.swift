@@ -133,7 +133,7 @@ struct AudioLabView: View {
                 case .tuner:
                     VStack(spacing: 14) {
                         Text(tuner.note).font(.system(size: 68, weight: .bold, design: .rounded))
-                            .foregroundStyle(abs(tuner.cents) < 6 && tuner.frequency > 0 ? .green : .primary)
+                            .foregroundStyle(abs(tuner.cents) < 6 && tuner.frequency > 0 ? Color.green : Color.primary)
                         Text(tuner.frequency > 0 ? String(format: "%.1f Hz (%+.0f cents)", tuner.frequency, tuner.cents) : "Listening for pitch…")
                             .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                         Slider(value: .constant(max(-50, min(50, tuner.cents))), in: -50...50).disabled(true)

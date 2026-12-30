@@ -47,7 +47,7 @@ struct DevToolsView: View {
                             Text(t.rawValue).font(.caption.weight(.semibold))
                                 .padding(.horizontal, 12).padding(.vertical, 7)
                                 .background(tool == t ? Color.accentColor : Color(uiColor: .secondarySystemBackground), in: Capsule())
-                                .foregroundStyle(tool == t ? .white : .primary)
+                                .foregroundStyle(tool == t ? Color.white : Color.primary)
                         }.buttonStyle(.plain)
                     }
                 }.padding(.horizontal)

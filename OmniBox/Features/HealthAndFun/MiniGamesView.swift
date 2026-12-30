@@ -56,11 +56,7 @@ private struct Game2048View: View {
                 ForEach(0..<4, id: \.self) { r in
                     HStack(spacing: 6) {
                         ForEach(0..<4, id: \.self) { c in
-                            let val = game.board[r][c]
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(tileColor(val))
-                                .frame(height: 70)
-                                .overlay(Text(val == 0 ? "" : "\(val)").font(.title2.bold()).foregroundStyle(val <= 4 ? .primary : .white))
+                            tileView(value: game.board[r][c])
                         }
                     }
                 }
@@ -90,6 +86,18 @@ private struct Game2048View: View {
             Haptics.tap(.light)
             if game.score > lifestyle.bestScore2048 { lifestyle.bestScore2048 = game.score }
         }
+    }
+
+    private func tileView(value val: Int) -> some View {
+        let fg: Color = val <= 4 ? .primary : .white
+        return RoundedRectangle(cornerRadius: 10)
+            .fill(tileColor(val))
+            .frame(height: 70)
+            .overlay(
+                Text(val == 0 ? "" : "\(val)")
+                    .font(.title2.bold())
+                    .foregroundStyle(fg)
+            )
     }
 
     private func tileColor(_ v: Int) -> Color {
@@ -123,13 +131,7 @@ private struct SnakeGameView: View {
                 ForEach(0..<game.gridSize, id: \.self) { y in
                     HStack(spacing: 2) {
                         ForEach(0..<game.gridSize, id: \.self) { x in
-                            let pt = SnakePoint(x: x, y: y)
-                            let isHead = game.body.first == pt
-                            let isBody = game.body.contains(pt)
-                            let isFood = game.food == pt
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill(isHead ? Color.green : (isBody ? Color.green.opacity(0.6) : (isFood ? Color.red : Color(uiColor: .tertiarySystemFill))))
-                                .aspectRatio(1, contentMode: .fit)
+                            snakeCellView(x: x, y: y)
                         }
                     }
                 }
@@ -155,6 +157,23 @@ private struct SnakeGameView: View {
         }
         .padding().navigationTitle("Snake")
         .onDisappear { stop() }
+    }
+
+    private func snakeCellView(x: Int, y: Int) -> some View {
+        let pt = SnakePoint(x: x, y: y)
+        let color: Color
+        if game.body.first == pt {
+            color = .green
+        } else if game.body.contains(pt) {
+            color = .green.opacity(0.6)
+        } else if game.food == pt {
+            color = .red
+        } else {
+            color = Color(uiColor: .tertiarySystemFill)
+        }
+        return RoundedRectangle(cornerRadius: 4)
+            .fill(color)
+            .aspectRatio(1, contentMode: .fit)
     }
 
     private func start() {
@@ -222,7 +241,7 @@ private struct MinesweeperView: View {
             HStack {
                 Text(game.isWon ? "You Cleared It!" : (game.isGameOver ? "Boom!" : "Mines: \(game.mineCount)"))
                     .font(.headline)
-                    .foregroundStyle(game.isWon ? .green : (game.isGameOver ? .red : .primary))
+                    .foregroundStyle(game.isWon ? Color.green : (game.isGameOver ? Color.red : Color.primary))
                 Spacer()
                 Toggle("Flag Mode", isOn: $flagMode).labelsHidden()
                 Text(flagMode ? "Flag" : "Dig").font(.caption.bold())
@@ -231,16 +250,7 @@ private struct MinesweeperView: View {
                 ForEach(0..<game.rows, id: \.self) { r in
                     HStack(spacing: 3) {
                         ForEach(0..<game.cols, id: \.self) { c in
-                            let cell = game.grid[r][c]
-                            Button {
-                                if flagMode { game.toggleFlag(row: r, col: c) } else { game.reveal(row: r, col: c) }
-                                Haptics.tap(.light)
-                            } label: {
-                                RoundedRectangle(cornerRadius: 5)
-                                    .fill(cell.isRevealed ? (cell.isMine ? Color.red : Color(uiColor: .tertiarySystemBackground)) : Color.accentColor.opacity(0.28))
-                                    .aspectRatio(1, contentMode: .fit)
-                                    .overlay(Text(symbol(cell)).font(.caption.bold()))
-                            }.buttonStyle(.plain)
+                            mineCellView(row: r, col: c)
                         }
                     }
                 }
@@ -249,6 +259,26 @@ private struct MinesweeperView: View {
             Spacer()
         }
         .padding().navigationTitle("Minesweeper")
+    }
+
+    private func mineCellView(row r: Int, col c: Int) -> some View {
+        let cell = game.grid[r][c]
+        let bg: Color
+        if cell.isRevealed {
+            bg = cell.isMine ? Color.red : Color(uiColor: .tertiarySystemBackground)
+        } else {
+            bg = Color.accentColor.opacity(0.28)
+        }
+        return Button {
+            if flagMode { game.toggleFlag(row: r, col: c) } else { game.reveal(row: r, col: c) }
+            Haptics.tap(.light)
+        } label: {
+            RoundedRectangle(cornerRadius: 5)
+                .fill(bg)
+                .aspectRatio(1, contentMode: .fit)
+                .overlay(Text(symbol(cell)).font(.caption.bold()))
+        }
+        .buttonStyle(.plain)
     }
 
     private func symbol(_ c: MineCell) -> String {

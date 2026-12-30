@@ -22,7 +22,7 @@ struct ReferenceHubView: View {
                             Text(t.rawValue).font(.caption.weight(.semibold))
                                 .padding(.horizontal, 12).padding(.vertical, 7)
                                 .background(tab == t ? Color.accentColor : Color(uiColor: .secondarySystemBackground), in: Capsule())
-                                .foregroundStyle(tab == t ? .white : .primary)
+                                .foregroundStyle(tab == t ? Color.white : Color.primary)
                         }.buttonStyle(.plain)
                     }
                 }.padding(.horizontal)

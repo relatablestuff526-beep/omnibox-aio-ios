@@ -29,7 +29,7 @@ struct UnitConverterView: View {
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, 12).padding(.vertical, 8)
                                     .background(category == cat ? Color.accentColor : Color(uiColor: .secondarySystemBackground), in: Capsule())
-                                    .foregroundStyle(category == cat ? .white : .primary)
+                                    .foregroundStyle(category == cat ? Color.white : Color.primary)
                             }
                             .buttonStyle(.plain)
                         }

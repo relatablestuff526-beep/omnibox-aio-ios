@@ -14,7 +14,7 @@ struct AmbientNoiseView: View {
                 VStack(spacing: 14) {
                     Image(systemName: synth.isPlayingNoise ? "waveform.circle.fill" : "cloud.rain.fill")
                         .font(.system(size: 64))
-                        .foregroundStyle(synth.isPlayingNoise ? Color.accentColor : .secondary)
+                        .foregroundStyle(synth.isPlayingNoise ? Color.accentColor : Color.secondary)
                     Text(synth.isPlayingNoise ? "Playing \(type.rawValue) Noise" : "Offline Synthesized Audio")
                         .font(.headline)
                     if sleepRemaining > 0 {

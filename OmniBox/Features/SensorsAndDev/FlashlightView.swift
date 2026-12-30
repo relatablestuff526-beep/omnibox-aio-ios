@@ -38,7 +38,7 @@ struct FlashlightView: View {
                             }
                             .frame(width: 190, height: 190)
                             .background((torchOn ? Color.yellow : Color(uiColor: .secondarySystemFill)), in: Circle())
-                            .foregroundStyle(torchOn ? .black : .primary)
+                            .foregroundStyle(torchOn ? Color.black : Color.primary)
                         }
                         .buttonStyle(.plain)
                         .padding(.vertical, 12)

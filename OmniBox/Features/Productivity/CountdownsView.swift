@@ -21,7 +21,7 @@ struct CountdownsView: View {
                         VStack(alignment: .trailing) {
                             Text("\(abs(days))")
                                 .font(.title.weight(.bold).monospacedDigit())
-                                .foregroundStyle(days >= 0 ? Color.accentColor : .secondary)
+                                .foregroundStyle(days >= 0 ? Color.accentColor : Color.secondary)
                             Text(days == 0 ? "Today!" : (days > 0 ? "days left" : "days ago"))
                                 .font(.caption2).foregroundStyle(.secondary)
                         }

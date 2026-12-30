@@ -45,7 +45,7 @@ struct ScientificCalculatorView: View {
                         .frame(maxWidth: .infinity, alignment: .trailing)
                     Text(errorText ?? resultText)
                         .font(.system(size: 40, weight: .bold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(errorText != nil ? .red : .primary)
+                        .foregroundStyle(errorText != nil ? Color.red : Color.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .frame(maxWidth: .infinity, alignment: .trailing)
