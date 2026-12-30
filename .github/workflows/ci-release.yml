@@ -23,10 +23,10 @@ permissions:
   contents: write
 
 jobs:
-  test:
-    name: Build & Run All Unit + UI Tests
-    runs-on: macos-15
-    timeout-minutes: 30
+  build-test-and-verify:
+    name: Build, Run All Tests & Verify IPA
+    runs-on: macos-15-intel
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -115,22 +115,8 @@ jobs:
           path: build/*.xcresult
           retention-days: 14
 
-  package-and-verify-ipa:
-    name: Build, Package & Verify Unsigned IPA
-    needs: test
-    runs-on: macos-15
-    timeout-minutes: 25
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        run: xcodegen generate
-
-      - name: Build Release device app (unsigned)
+      - name: Build Release device app (unsigned, ARM64)
+        if: success()
         run: |
           set -o pipefail
           xcodebuild build \
@@ -147,6 +133,7 @@ jobs:
             DEVELOPMENT_TEAM=""
 
       - name: Package IPA & verify structure
+        if: success()
         run: |
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/OmniBox.app"
           test -d "$APP_PATH"
@@ -174,9 +161,9 @@ jobs:
 
           (cd build && shasum -a 256 "${IPA_NAME}" > "${IPA_NAME}.sha256")
           cat "build/${IPA_NAME}.sha256"
-          echo "ipa_name=${IPA_NAME}" >> "$GITHUB_ENV"
 
       - name: Upload verified IPA artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: OmniBox-IPA
@@ -187,7 +174,7 @@ jobs:
 
   publish-release:
     name: Publish Verified IPA to GitHub Releases
-    needs: [test, package-and-verify-ipa]
+    needs: [build-test-and-verify]
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
     runs-on: ubuntu-latest
     steps:
@@ -211,8 +198,8 @@ jobs:
           cat > notes.md <<EOF
           ## OmniBox ${TAG} (All-in-One iOS Suite)
 
-          Built and verified automatically on GitHub Actions (\`macos-15\` / Xcode).
-          All **OmniBoxTests** unit tests and **OmniBoxUITests** UI smoke tests passed before packaging, and the unsigned \`.ipa\` passed ZIP, Mach-O ARM64, \`Info.plist\`, and Asset Catalog verification.
+          Built and verified automatically on GitHub Actions (\`macos-15-intel\` / Xcode).
+          All **OmniBoxTests** unit tests and **OmniBoxUITests** UI smoke tests passed before packaging, and the unsigned ARM64 \`.ipa\` passed ZIP, Mach-O, \`Info.plist\`, and Asset Catalog verification.
 
           ### Installation (Unsigned IPA)
           Install with **TrollStore**, **AltStore**, **SideStore**, **Sideloadly**, **ESign**, **Feather**, or **LiveContainer**.
