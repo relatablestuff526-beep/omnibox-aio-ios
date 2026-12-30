@@ -1,0 +1,103 @@
+name: OmniBox
+options:
+  bundleIdPrefix: com.omnibox
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  OmniBox:
+    type: application
+    platform: iOS
+    sources:
+      - path: OmniBox
+        excludes:
+          - "**/*.md"
+    settings:
+      base:
+        PRODUCT_NAME: OmniBox
+        PRODUCT_BUNDLE_IDENTIFIER: com.omnibox.aio
+        INFOPLIST_FILE: OmniBox/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_EMIT_LOC_STRINGS: "NO"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+      configs:
+        Debug:
+          ENABLE_TESTABILITY: "YES"
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+          ENABLE_TESTABILITY: "NO"
+
+  OmniBoxTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/OmniBoxTests
+    dependencies:
+      - target: OmniBox
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.omnibox.aio.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/OmniBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/OmniBox"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+
+  OmniBoxUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/OmniBoxUITests
+    dependencies:
+      - target: OmniBox
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.omnibox.aio.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: OmniBox
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+
+schemes:
+  OmniBox:
+    build:
+      targets:
+        OmniBox: all
+        OmniBoxTests: [test]
+        OmniBoxUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - OmniBoxTests
+        - OmniBoxUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
