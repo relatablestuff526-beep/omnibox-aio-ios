@@ -28,7 +28,7 @@ struct ExportableFileDocument: FileDocument {
         self.data = configuration.file.regularFileContents ?? Data()
     }
 
-    func fileWrapper(configuration: Configuration) throws -> FileWrapper {
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: data)
     }
 }
