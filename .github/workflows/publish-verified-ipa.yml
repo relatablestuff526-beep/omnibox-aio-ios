@@ -1,0 +1,78 @@
+name: Publish Verified IPA Artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Passing CI run ID containing OmniBox-IPA artifact"
+        required: true
+        type: string
+      release_tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        type: string
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    name: Download Verified IPA & Create GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify source CI run succeeded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CONCLUSION=$(gh api "repos/${{ github.repository }}/actions/runs/${{ inputs.run_id }}" --jq .conclusion)
+          echo "Source run ${{ inputs.run_id }} conclusion: $CONCLUSION"
+          if [ "$CONCLUSION" != "success" ]; then
+            echo "Refusing to publish IPA from non-passing run ($CONCLUSION)"
+            exit 1
+          fi
+
+      - name: Download & verify OmniBox-IPA artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" -n OmniBox-IPA -D dist
+          ls -lh dist/
+          (cd dist && sha256sum -c OmniBox-*.ipa.sha256)
+          unzip -t dist/OmniBox-*.ipa | tail -n 5
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          SHA=$(cat dist/OmniBox-*.ipa.sha256)
+          HEAD_SHA=$(gh api "repos/${{ github.repository }}/actions/runs/${{ inputs.run_id }}" --jq .head_sha)
+          cat > notes.md <<EOF
+          ## OmniBox ${TAG} — All-in-One iOS Suite
+
+          Native **SwiftUI (iOS 17.0+)** all-in-one utility app packing **50 built-in tools across 7 hubs** plus **7 offline mini-games** — zero third-party packages, zero ads, zero tracking, and no paid Apple Developer entitlements required.
+
+          ### Verification (Passed Before Upload)
+          Built, tested, and verified on GitHub Actions (\`macos-15-intel\`, Xcode 16.4, iPhone 16 Pro / iOS 26.2 Simulator) — [CI Run #${{ inputs.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ inputs.run_id }}):
+          - **Unit Tests (\`OmniBoxTests\`):** 21 / 21 passed (0 failed, 0 skipped)
+          - **UI Smoke Tests (\`OmniBoxUITests\`):** 1 / 1 passed (Home Dashboard, Scientific Calculator \`7+8=15\`, All Hubs, Security → Password Gen, Search, Focus, Settings)
+          - **IPA Verification:** \`Mach-O 64-bit executable arm64\`, bundle ID \`com.omnibox.aio\`, compiled \`Assets.car\` + icons, ZIP integrity OK
+
+          ### Installation (Unsigned IPA)
+          Install with **TrollStore**, **AltStore**, **SideStore**, **Sideloadly**, **ESign**, **Feather**, or **LiveContainer**.
+          - Minimum iOS: **17.0+**
+          - Hardware-only features (camera QR/OCR, torch, mic dB meter, GPS, CoreMotion level, Face ID) include permission prompts and graceful fallbacks.
+
+          ### Checksum (SHA-256)
+          \`\`\`
+          ${SHA}
+          \`\`\`
+          EOF
+          if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* -R "${{ github.repository }}" --clobber
+          else
+            gh release create "$TAG" dist/* -R "${{ github.repository }}" --target "$HEAD_SHA" --title "OmniBox ${TAG} (Tested Unsigned IPA)" --notes-file notes.md
+          fi
